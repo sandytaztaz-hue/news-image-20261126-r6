@@ -356,15 +356,18 @@ def mini(d, x, y, w, h, kind):
 HEROES = [
     dict(num=1, badge="CONFIRMED", src="AP",
          head="Nor'easter grounds Macy's 100th parade",
-         deck="60 mph gusts hit New York on Thanksgiving; the centennial parade moves to Saturday, its first weather delay in 100 years.",
+         deck="60 mph gusts hit New York on Thanksgiving; the parade moves to Saturday, its first weather delay in 100 years.",
+         why="The centennial parade is delayed a day.",
          scene="macy"),
     dict(num=2, badge="CONFIRMED", src="Reuters",
          head="EU summit splits over Kyiv's billions",
          deck="Leaders open a two-day Brussels summit on the \u20ac45bn Ukraine loan and the 2028\u201334 budget; day one ends with no deal.",
+         why="No money for Ukraine until a deal is struck.",
          scene="eu"),
     dict(num=3, badge="CONFIRMED", src="FIDE",
          head="Gukesh v Sindarov: Game 3 ends in a third straight draw",
-         deck="60 moves in Geneva, level at 1\u00bd\u20131\u00bd; Sindarov had White in a Berlin Defence; Friday is a rest day, Game 4 on Saturday.",
+         deck="60 moves in Geneva, level 1\u00bd\u20131\u00bd; Sindarov had White in a Berlin Defence. Friday is a rest day; Game 4 is Saturday.",
+         why="The title race stays dead level at 1\u00bd\u20131\u00bd.",
          scene="chess"),
 ]
 
@@ -373,59 +376,59 @@ MEDIUMS = [
     dict(num=4, tag="KYIV", badge="CONFIRMED", src="Reuters",
          head="Missiles hit Kyiv shopping mall overnight",
          deck="Four hurt, two critical; mall and two buildings hit.",
-         scene="missile"),
+         stat="4 HURT", scene="missile"),
     dict(num=5, tag="BANGKOK", badge="CONFIRMED", src="AP",
          head="Blast at Bangkok refinery injures nine",
          deck="Nine hurt, three critical at Bangchak; production halted.",
-         scene="refinery"),
+         stat="9 INJURED", scene="refinery"),
     dict(num=6, tag="BOGOR", badge="CONFIRMED", src="AP",
          head="Bogor mine flood toll reaches 13 dead",
          deck="13 dead, 13 still missing in two flooded shafts.",
-         scene="mine"),
+         stat="13 DEAD", scene="mine"),
     dict(num=7, tag="DR CONGO", badge="CONFIRMED", src="Reuters",
          head="Congo Ebola cases pass 12,000",
          deck="12,021 cases, 5,904 dead \u2014 second-largest on record.",
-         scene="clinic"),
+         stat="12,021 CASES", scene="clinic"),
     dict(num=8, tag="RIYADH", badge="CONFIRMED", src="Reuters",
          head="Saudi defences down two Houthi missiles",
          deck="Two missiles downed over Riyadh; one dead at Jazan.",
-         scene="missile"),
+         stat="2 DOWNED", scene="missile"),
     dict(num=9, tag="KUWAIT", badge="CONFIRMED", src="Italy FM",
          head="Two Italians killed in drone attack on Kuwait",
          deck="Two Italian technicians die; Iran denies any role.",
-         scene="blast"),
+         stat="2 KILLED", scene="blast"),
     dict(num=10, tag="SEOUL", badge="OFFICIAL", src="Reuters",
          head="Bank of Korea hikes rate to 3.25%",
          deck="25bp hike to 3.25% as chip exports rally; growth lifted.",
-         scene="chart"),
+         stat="3.25%", scene="chart"),
     dict(num=11, tag="NAIROBI", badge="CONFIRMED", src="Reuters",
          head="Kenya convicts Paul Mackenzie on terror counts",
          deck="Guilty on all five counts; already serving 200 years.",
-         scene="gavel"),
+         stat="200 YEARS", scene="gavel"),
     dict(num=12, tag="WARSAW", badge="REPORTED", src="Reuters",
          head="Poland urges NATO to weigh downing missiles",
          deck="Warsaw asks allies to weigh intercepts over Ukraine.",
-         scene="shield"),
+         stat="WEIGH INTERCEPTS", scene="shield"),
     dict(num=13, tag="JERUSALEM", badge="REPORTED", src="Reuters",
          head="Court urges dropping bribery charge vs Netanyahu",
          deck="Case 4000 conviction unlikely; two other cases remain.",
-         scene="scales"),
+         stat="CASE 4000", scene="scales"),
     dict(num=14, tag="PYONGYANG", badge="REPORTED", src="Reuters",
          head="North Korea orders Switzerland to shut its office",
          deck="Envoy gets 48 hours to leave after a sanctions row.",
-         scene="flag"),
+         stat="48 HOURS", scene="flag"),
     dict(num=15, tag="TAIPEI", badge="REPORTED", src="Reuters",
          head="Taiwan confident of keeping 15% US tariff",
          deck="Taipei defends 15% ceiling; servers and chips exempt.",
-         scene="chip"),
+         stat="15% TARIFF", scene="chip"),
     dict(num=16, tag="TOKYO", badge="REPORTED", src="Yonhap",
          head="Asian stocks bounce back",
          deck="Kospi +0.3%, Nikkei +0.9%; chip shares lead rebound.",
-         scene="chart"),
+         stat="NIKKEI +0.9%", scene="chart"),
     dict(num=17, tag="MUMBAI", badge="OFFICIAL", src="PTI",
          head="India marks 18 years since 26/11",
          deck="Tributes for 166 killed in 2008; Constitution turns 77.",
-         scene="memorial"),
+         stat="18 YEARS", scene="memorial"),
 ]
 
 BRIEFS = [
@@ -549,22 +552,26 @@ def main():
     # thin outer frame
     d.rectangle([4, 4, W - 5, H - 5], outline=INK, width=1)
 
-    # 1. kicker band
-    d.rectangle([12, 10, 1012, 32], fill=GREEN)
+    # 1. kicker band — NEAT FIX: slim text masthead (no heavy band),
+    # one thin deep-green rule under it, green identity kept.
     f = SANS_B(11)
-    d.text((20, 15), "THE WORLD IN ONE DAY", font=f, fill=(255, 248, 220))
+    d.text((12, 14), "THE WORLD IN ONE DAY", font=f, fill=INK)
     rt = "48 STORIES \u00b7 7 REGIONS \u00b7 EVERY ONE FIRST REPORTED THU 26 NOV 2026"
-    d.text((1012 - 8 - d.textlength(rt, font=f), 15), rt, font=f, fill=(255, 248, 220))
+    d.text((1012 - d.textlength(rt, font=f), 14), rt, font=f, fill=INK)
+    d.line([12, 32, 1012, 32], fill=GREEN, width=2)
 
-    # 2. giant date headline
+    # 2. giant date headline — "26 November 2026" in crimson red,
+    # "Thursday" in black (reference model).
     f = SERIF_B(46)
-    t = "Thursday 26 November 2026"
-    d.text(((W - d.textlength(t, font=f)) / 2, 36), t, font=f, fill=INK)
+    t1, t2 = "Thursday ", "26 November 2026"
+    x0 = (W - d.textlength(t1 + t2, font=f)) / 2
+    d.text((x0, 36), t1, font=f, fill=INK)
+    d.text((x0 + d.textlength(t1, font=f), 36), t2, font=f, fill=RED)
 
-    # 3. strapline
+    # 3. strapline — red, like the reference.
     f = SERIF_I(13)
     t = "Nor'easter grounds Macy's 100th parade \u00b7 EU splits over Kyiv's billions \u00b7 Chess dead level in Geneva"
-    d.text(((W - d.textlength(t, font=f)) / 2, 88), t, font=f, fill=(60, 60, 60))
+    d.text(((W - d.textlength(t, font=f)) / 2, 88), t, font=f, fill=RED)
 
     # 4. numbers band
     d.line([12, 106, 1012, 106], fill=RULE, width=1)
@@ -617,8 +624,8 @@ def main():
         d.rectangle([x, hy, x + hw, hy + hh], fill=PAPER, outline=(180, 170, 150), width=1)
         sy = hy + 1
         {"macy": scene_macy, "eu": scene_eu, "chess": scene_chess}[h["scene"]](
-            d, x + 1, sy, hw - 2, 78)
-        yy = sy + 82
+            d, x + 1, sy, hw - 2, 76)
+        yy = sy + 80
         # number disc
         d.ellipse([x + 6, yy, x + 20, yy + 14], fill=GREEN)
         f = SANS_B(9)
@@ -631,7 +638,13 @@ def main():
         fh = SERIF_B(15)
         yy = para(d, x + 6, yy, h["head"], fh, hw - 12, 17)
         fd = SANS(9)
-        para(d, x + 6, yy + 1, h["deck"], fd, hw - 12, 11)
+        yy = para(d, x + 6, yy + 1, h["deck"], fd, hw - 12, 11)
+        # WHY IT MATTERS — one measured line, red label + black text.
+        fl, ft = SANS_B(8), SANS(8)
+        lab = "WHY IT MATTERS: "
+        d.text((x + 6, yy + 1), lab, font=fl, fill=RED)
+        d.text((x + 6 + d.textlength(lab, font=fl), yy + 1), h["why"],
+               font=ft, fill=INK)
 
     # 8. mediums: 2 rows of 7
     mw, mh, mgap = 138, 128, 6
@@ -642,6 +655,13 @@ def main():
             y = 372 + r * (mh + 4)
             d.rectangle([x, y, x + mw, y + mh], fill=PAPER, outline=(180, 170, 150), width=1)
             mini(d, x + 1, y + 1, mw - 2, 40, m["scene"])
+            # red stat badge, same corner on every card: top-right of the
+            # mini scene, solid red so it reads on any scene background.
+            fs = SANS_B(8)
+            sw = int(d.textlength(m["stat"], font=fs)) + 10
+            d.rounded_rectangle([x + mw - sw - 4, y + 4, x + mw - 4, y + 17],
+                                radius=3, fill=RED)
+            d.text((x + mw - sw + 1, y + 6), m["stat"], font=fs, fill=(255, 255, 255))
             yy = y + 44
             d.ellipse([x + 5, yy, x + 17, yy + 12], fill=GREEN)
             f = SANS_B(8)
@@ -664,15 +684,15 @@ def main():
     d.rectangle([mx, my, mx + mw2, my + mh2], fill=PAPER, outline=(180, 170, 150), width=1)
     f = SANS_B(10)
     d.text((mx + 8, my + 6), "WHERE IT HAPPENED \u2014 PINS 1\u201317", font=f, fill=INK)
-    # Map fix (R6 revision): vintage-atlas solid land. Sea is a pale
-    # blue-grey block so the panel reads as a map, land is solid deep
-    # slate-teal (filled continent ellipses + grown dots from the same
-    # dot grid, so the outlines are unchanged), faint horizontal
-    # graticule lines like the rank-3 leader.
-    SEA = (211, 224, 231)
-    GRAT = (192, 206, 214)
-    LAND = (36, 80, 86)
-    LAND_EDGE = (24, 58, 64)
+    # Map fix (NEAT revision): reference model — clear medium-blue sea,
+    # muted tan/khaki land, soft red tint on the conflict-zone patches
+    # (Kyiv area, Kuwait/Jazan area), red pins with white numbers.
+    # Same continent outlines and pin positions as before.
+    SEA = (74, 134, 199)
+    GRAT = (60, 115, 180)
+    LAND = (198, 172, 122)
+    LAND_EDGE = (168, 138, 88)
+    CONFLICT = (206, 128, 100)
     d.rectangle([mx + 1, my + 24, mx + mw2 - 1, my + mh2 - 20], fill=SEA)
     for _gy in range(my + 46, my + mh2 - 20, 22):
         d.line([mx + 1, _gy, mx + mw2 - 1, _gy], fill=GRAT, width=1)
@@ -690,6 +710,12 @@ def main():
             if any(((lx - bx) / brx) ** 2 + ((ly - by) / bry) ** 2 <= 1
                    for bx, by, brx, bry in blobs):
                 d.ellipse([gx - 4, gy - 4, gx + 4, gy + 4], fill=LAND)
+    # soft red tint on the conflict zones, centred on the remapped pin
+    # positions: Kyiv (pin 4 -> ~197,53) and Kuwait/Jazan (pins 8/9 ->
+    # ~210,89). Drawn under the pins so every pin stays legible.
+    for _cx, _cy, _rx, _ry in [(197, 53, 20, 13), (210, 89, 22, 13)]:
+        d.ellipse([ox + _cx - _rx, oy + _cy - _ry, ox + _cx + _rx, oy + _cy + _ry],
+                  fill=CONFLICT)
     # Plot pins inside a shrunken plotting box so every pin disc (radius 6)
     # stays at least one full radius clear of the panel border on all
     # sides: raw offsets are remapped into x 56..296, y 40..128 (offsets
