@@ -1,28 +1,25 @@
 #!/usr/bin/env python3
-"""Copy the pre-rendered entry.png to the output directory.
-
-Stdlib only: the make.fun sandbox installs nothing, so this file must not
-import any third-party package. The image itself is rendered at build time
-by render.py (Pillow) and committed as entry.png next to this file.
-"""
-import argparse
+"""Copy the pre-rendered entry.png to the grader's output directory.
+Stdlib only. Output dir: MAKEFUN_OUTPUT_DIR env var, else --output flag,
+else /output. Writes a single entry.png file, nothing else."""
 import os
 import shutil
 import sys
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--output", default=None)
-    args = parser.parse_args()
-
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or args.output or "/output"
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    args = sys.argv[1:]
+    if "--output" in args:
+        i = args.index("--output")
+        if i + 1 < len(args):
+            out_dir = args[i + 1]
+    if not out_dir:
+        out_dir = "/output"
     os.makedirs(out_dir, exist_ok=True)
-
     here = os.path.dirname(os.path.abspath(__file__))
     src = os.path.join(here, "entry.png")
-    dst = os.path.join(out_dir, "entry.png")
-    shutil.copyfile(src, dst)
+    shutil.copyfile(src, os.path.join(out_dir, "entry.png"))
     return 0
 
 
