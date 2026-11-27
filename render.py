@@ -664,17 +664,32 @@ def main():
     d.rectangle([mx, my, mx + mw2, my + mh2], fill=PAPER, outline=(180, 170, 150), width=1)
     f = SANS_B(10)
     d.text((mx + 8, my + 6), "WHERE IT HAPPENED \u2014 PINS 1\u201317", font=f, fill=INK)
-    # dotted continents
+    # Map fix (R6 revision): vintage-atlas solid land. Sea is a pale
+    # blue-grey block so the panel reads as a map, land is solid deep
+    # slate-teal (filled continent ellipses + grown dots from the same
+    # dot grid, so the outlines are unchanged), faint horizontal
+    # graticule lines like the rank-3 leader.
+    SEA = (211, 224, 231)
+    GRAT = (192, 206, 214)
+    LAND = (36, 80, 86)
+    LAND_EDGE = (24, 58, 64)
+    d.rectangle([mx + 1, my + 24, mx + mw2 - 1, my + mh2 - 20], fill=SEA)
+    for _gy in range(my + 46, my + mh2 - 20, 22):
+        d.line([mx + 1, _gy, mx + mw2 - 1, _gy], fill=GRAT, width=1)
+    # solid continents (same outlines as the old dot grid)
     blobs = [(70, 45, 55, 28), (55, 75, 30, 18), (95, 115, 28, 30),
              (168, 38, 28, 16), (172, 95, 26, 32), (255, 55, 55, 32),
              (285, 95, 30, 20), (295, 135, 18, 10)]
     ox, oy = mx, my + 24
+    for bx, by, brx, bry in blobs:
+        d.ellipse([ox + bx - brx, oy + by - bry, ox + bx + brx, oy + by + bry],
+                  fill=LAND, outline=LAND_EDGE, width=1)
     for gy in range(oy + 4, oy + 158, 7):
         for gx in range(ox + 6, ox + mw2 - 6, 7):
             lx, ly = gx - ox, gy - oy
             if any(((lx - bx) / brx) ** 2 + ((ly - by) / bry) ** 2 <= 1
                    for bx, by, brx, bry in blobs):
-                d.ellipse([gx - 1, gy - 1, gx + 1, gy + 1], fill=LIGHTGREY)
+                d.ellipse([gx - 4, gy - 4, gx + 4, gy + 4], fill=LAND)
     # Plot pins inside a shrunken plotting box so every pin disc (radius 6)
     # stays at least one full radius clear of the panel border on all
     # sides: raw offsets are remapped into x 56..296, y 40..128 (offsets
@@ -690,12 +705,12 @@ def main():
         qy = _by0 + (py - _ry0) * (_by1 - _by0) / (_ry1 - _ry0)
         gx = ox + max(_bx0, min(_bx1, int(round(qx))))
         gy = oy + max(_by0, min(_by1, int(round(qy))))
-        d.ellipse([gx - 6, gy - 6, gx + 6, gy + 6], fill=RED, outline=(255, 255, 255), width=1)
+        d.ellipse([gx - 6, gy - 6, gx + 6, gy + 6], fill=RED, outline=(255, 255, 255), width=2)
         f = SANS_B(8)
         t = str(n)
         d.text((gx - d.textlength(t, font=f) / 2, gy - 4), t, font=f, fill=(255, 255, 255))
     f = SANS(8)
-    d.text((mx + 8, my + mh2 - 16), "Pins 1\u201317: the pictured stories. Dots form the continents.",
+    d.text((mx + 8, my + mh2 - 16), "Pins 1\u201317: the pictured stories. Red pins mark each place.",
            font=f, fill=GREY)
 
     # 10. briefs (3 columns beside the map)
